@@ -68,7 +68,7 @@
   });
 
   let openCard = null;
-  function closeWork() { if (openCard) { openCard.classList.remove("open"); openCard = null; } }
+  function closeWork() { if (openCard) { openCard.classList.remove("open"); const i = $(".w-more i", openCard); if (i) i.textContent = "展开 +"; openCard = null; } }
   P.works.forEach(w => {
     const card = el("article", "work");
     card.dataset.cat = w.cat;
@@ -89,6 +89,7 @@
       if (card === openCard) return;
       closeWork();
       openCard = card; card.classList.add("open");
+      const ic = $(".w-more i", card); if (ic) ic.textContent = "收起 −";
       setTimeout(() => card.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }), 80);
     });
     grid.appendChild(card);
