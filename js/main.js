@@ -54,6 +54,33 @@
   $("#awardsBox").innerHTML = P.awards.map(a =>
     `<div><b>${a.title}</b><em>${[a.period, a.note].filter(Boolean).join(" · ")}</em></div>`).join("");
 
+  /* ── 全屏查看器 ── */
+  const lb = $("#lb"), lbImg = $("#lbImg"), lbCount = $("#lbCount"), lbThumbs = $("#lbThumbs"), lbFig = $("#lbFig");
+  let lbList = [], lbIdx = 0;
+  function lbShow(i) {
+    lbIdx = (i + lbList.length) % lbList.length;
+    lbImg.src = lbList[lbIdx];
+    lbCount.textContent = (lbIdx + 1) + " / " + lbList.length;
+    $$("img", lbThumbs).forEach((t, j) => t.classList.toggle("on", j === lbIdx));
+  }
+  function lbOpen(images, i) {
+    lbList = images;
+    lbThumbs.innerHTML = images.map((s, j) => `<img src="${s}" data-j="${j}" alt="">`).join("");
+    $$("img", lbThumbs).forEach(t => t.addEventListener("click", () => lbShow(+t.dataset.j)));
+    lb.hidden = false; document.body.style.overflow = "hidden"; lbShow(i);
+  }
+  function lbClose() { lb.hidden = true; document.body.style.overflow = ""; }
+  $("#lbX").addEventListener("click", lbClose);
+  $("#lbPrev").addEventListener("click", () => lbShow(lbIdx - 1));
+  $("#lbNext").addEventListener("click", () => lbShow(lbIdx + 1));
+  lb.addEventListener("click", e => { if (e.target === lb || e.target === lbFig) lbClose(); });
+  addEventListener("keydown", e => {
+    if (lb.hidden) return;
+    if (e.key === "Escape") lbClose();
+    if (e.key === "ArrowLeft") lbShow(lbIdx - 1);
+    if (e.key === "ArrowRight") lbShow(lbIdx + 1);
+  });
+
   /* ── 作品：筛选 + 原地展开 ── */
   const grid = $("#grid"), filters = $("#filters");
   const cats = ["全部", ...P.categories];
@@ -85,6 +112,8 @@
         </div></div>
         <button class="wd-close" type="button">收起 −</button></div></div>`;
     card.addEventListener("click", e => {
+      const im = e.target.closest(".wd-imgs img");
+      if (im && card.classList.contains("open")) { lbOpen(w.images, $$(".wd-imgs img", card).indexOf(im)); return; }
       if (e.target.closest(".wd-link") || e.target.closest(".wd-close")) { closeWork(); return; }
       if (card === openCard) return;
       closeWork();
