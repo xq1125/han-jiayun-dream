@@ -1,119 +1,66 @@
-# 韩佳韵™ 梦境限定款 · 内容上传指南
+# 韩佳韵 · 求职作品集 · 更新指南
 
-这是一个**纯静态网站**，不需要服务器，双击 `index.html` 即可本地打开。
-想往上面加内容（作品、视频、图片、卡片、签文），只需要做两件事：
+这是一个**纯静态网站**，线上地址：<https://xq1125.github.io/han-jiayun-dream/>
 
-1. **把文件放进对应文件夹**
-2. **在 `js/data.js` 里加一条记录**
-
-改完刷新浏览器即可生效。建议用 VS Code / Cursor 编辑 `js/data.js`，它就是一个"内容清单"。
+想更新内容，有两条路，**推荐第一条，不用懂代码**：
 
 ---
 
-## 📁 文件夹地图
+## 方法一：内置管理面板（推荐 ⭐）
 
-```
-han-jiayun-site/
-├── index.html            主页面
-├── css/style.css         视觉样式
-├── js/
-│   ├── data.js           ★ 你要改的内容清单（作品/包/扭蛋/签文全在这）
-│   ├── main.js           页面引擎（一般不用动）
-│   └── gacha.js          扭蛋与抽签逻辑（一般不用动）
-├── assets/
-│   ├── works/            ★ 作品图片放这里（jpg/png/webp）
-│   ├── videos/           ★ 视频放这里（mp4，建议 <50MB，太大就传B站用链接）
-│   └── img/              梦核氛围素材图（背景/明信片）
-└── _work/                制作过程文件（可删）
-```
+### 1. 先获取一个 GitHub Token（只需一次）
 
----
+1. 打开这个链接（已帮你预填好权限）：<https://github.com/settings/tokens/new?scopes=repo&description=portfolio-admin>
+2. 页面拉到底，点 **Generate token**
+3. 复制那串 `ghp_` 开头的字符（只显示一次，存好）
 
-## 🖼 上传一个新作品（图片）
+> Token 只保存在你自己电脑的浏览器里，网站代码里没有任何痕迹，别人看不到。
+> 担心安全？可以随时去 GitHub Settings → Developer tokens 里点 Revoke 作废，再换新的。
 
-1. 把图片放进 `assets/works/`，例如 `w13-1.jpg`、`w13-2.jpg`（第一张会自动作为卡片封面）。
-2. 打开 `js/data.js`，在 `works: [...]` 数组末尾加一条：
+### 2. 打开管理面板
 
-```js
-{ no:"13", title:"作品名", sub:"一句话副标题", cat:"分类标签", year:"2026",
-  price:"¥ 一个想你的深夜",          //  playful 定价，随便写
-  badge:"新品",                      // 可选角标，不要就删掉这行
-  desc:"作品详细介绍，点开卡片后显示。",
-  tags:["标签1","标签2"], images:["assets/works/w13-1.jpg","assets/works/w13-2.jpg"] },
-```
+访问：**<https://xq1125.github.io/han-jiayun-dream/index.html?admin>**
 
-## 🎬 上传一个视频
+（就是正常网址后面加 `?admin`，左下角会出现 ⚙ 按钮）
 
-**方式 A：本地文件** — 把 mp4 放进 `assets/videos/`，作品条目里加：
+### 3. 能干什么
 
-```js
-type:"video", video:{ src:"assets/videos/my-video.mp4" },
-```
+| 标签页 | 功能 |
+|---|---|
+| **作品** | 选作品 → 改标题/分类/年份/介绍/标签/链接；**图片直接点上传**（选手机/电脑里的图，自动传到仓库）；新建作品、删除作品、**新增分类**（比如"插画"） |
+| **内容** | 改首页文案、跑马灯关键词、关于我、数据条、实践经历、联系方式、页脚 |
+| **设置** | 粘贴 token、测试连接、立即保存、退出管理 |
 
-**方式 B：B 站视频**（推荐，省空间）— 作品条目里加：
-
-```js
-type:"video", video:{ bilibili:"BV1xx411c7mD" },   // 换成你的BV号
-```
-
-点开作品卡片后视频会自动出现在详情页顶部。
-
-## 🔗 挂一个外部链接（比如你写的网页）
-
-```js
-link:{ url:"https://你的网址", label:"打开这个网页 →" },
-```
-
-## 🎲 加一张扭蛋卡
-
-在 `data.js` 的 `cards: [...]` 里加：
-
-```js
-{ id:"唯一英文id", rarity:"SR", emoji:"🌟", name:"卡片名", text:"卡片上的文案。" },
-// rarity 可选 "N" / "R" / "SR" / "SSR"；想配图就加 img:"assets/img/xxx.jpg"
-```
-
-抽卡概率在 `gachaRates`，保底次数在 `gachaPity`，都可以改。
-
-## 🥮 加一条今日签
-
-在 `data.js` 的 `fortunes: [...]` 里加：
-
-```js
-{ level:"大吉", title:"签名", text:"签文内容。" },
-```
-
-## 🎲 修改大富翁棋盘（品牌大事记）
-
-`data.js` 里的 `board: [...]` 是 20 个格子，按**顺时针**排列（第 1 格 = 左下角 GO 出厂格）：
-
-- 加一个里程碑：把某个 `kind:"chance"` 机会格改成 `kind:"event"`，填上 `year / title / text / ico`；
-- 机会格效果 `effect.type` 可选：`forward`（前进 n 格）、`back`（后退 n 格）、`tbao`（汤包+1）、`talk`、`stall`；
-- 想给词条配一张图：在 `text` 后面加 `img:"assets/img/xxx.png"`（本人视角加在格子上，朋友视角加在 `zky:{…}` 里）；
-- ⚠ 格子总数必须保持 **20**（棋盘按 20 格布局，多了少了都会错位）。
-
-## 👀 改页脚访客数
-
-`data.js` 里的 `visitors: { total:"1113", sleeping:"0502" }` —— 两个字符串直接改成想要的数字即可。
-
-## 🎒 往"我的包"里塞东西
-
-在 `data.js` 的 `bag: [...]` 里加：
-
-```js
-{ ico:"🧸", name:"物品名", note:"物品的自我介绍" },
-```
+改完点 **💾 保存到 GitHub** → 提示"已提交" → **约 1 分钟后**刷新线上页面就是新内容。
 
 ---
 
-## 🌐 想发布到网上？
+## 方法二：直接在 GitHub 网页上改（备用）
 
-- **GitHub Pages**（免费，推荐）：新建仓库 → 上传整个文件夹 → Settings 里开启 Pages。
-- **Netlify / Vercel**（免费）：直接把 `han-jiayun-site` 文件夹拖进后台即可。
+1. 打开 <https://github.com/xq1125/han-jiayun-dream>
+2. 图片：点 `assets/works` 文件夹 → 右上角 **Add file → Upload files** → 拖图片进去 → Commit
+3. 文字：点 `js/data.js` → 右上角 ✏️ → 照着现有格式改字 → Commit
+4. 约 1 分钟后线上生效
 
-## ✂️ 小提醒
+`js/data.js` 里每个板块都有中文注释：`works`（作品）、`experience`（经历）、`categories`（分类）、`contact`（联系方式）……照着抄一条改就行。
 
-- 右下角 🔊 按钮是**音效开关**（骰子、扭蛋、翻卡、抽签都有 WebAudio 合成音效，不需要音频文件），默认开启，浏览器会等你第一次点击后才发声。
-- 收藏册和抽卡记录存在浏览器 localStorage 里，换设备会重置（这是特性不是bug，梦境不跨设备）。
-- 载入动画每个浏览器会话只播一次，想重看就开无痕窗口。
-- 点首页右上角的**月亮**可以换梦境频道（天空配色），这是彩蛋。
+---
+
+## 📁 文件地图
+
+```
+index.html          主页面
+css/style.css       视觉样式
+js/data.js          ★ 内容清单（管理面板改的就是它）
+js/main.js          页面引擎（不用动）
+js/admin.js         管理面板（不用动）
+assets/works/       作品图片
+assets/img/         氛围素材
+```
+
+## ❓ 常见问题
+
+- **保存报错 401/403**：token 过期或没勾 repo 权限 → 重新生成一个
+- **改了没生效**：GitHub Pages 部署要 1-2 分钟，再 Ctrl+F5
+- **想加全新板块**（比如"设计思考"）：跟 AI 说一声帮你加，或者在 data.js 里加数组 + index.html 里加容器
+- **换电脑**：浏览器登录 GitHub 重新生成 token，在 `?admin` 页面设置里粘贴即可
